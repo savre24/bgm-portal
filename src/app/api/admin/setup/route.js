@@ -3,10 +3,27 @@ import { cookies } from 'next/headers';
 import prisma from '@/lib/prisma';
 import { hashPassword, signToken } from '@/lib/auth';
 
+async function ensureDatabaseSchema() {
+  try {
+    await prisma.admin.count();
+  } catch (e) {
+    console.log('Database tables missing. Running programmatic self-healing schema sync...');
+    try {
+      const { execSync } = require('child_process');
+      execSync('npx prisma db push --accept-data-loss', { stdio: 'inherit' });
+      console.log('Database schema synchronized successfully!');
+    } catch (err) {
+      console.error('Self-healing database sync failed:', err);
+      throw err;
+    }
+  }
+}
+
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
+    await ensureDatabaseSchema();
     const adminCount = await prisma.admin.count();
     return NextResponse.json({ exists: adminCount > 0 });
   } catch (error) {
@@ -17,6 +34,7 @@ export async function GET() {
 
 export async function POST(request) {
   try {
+    await ensureDatabaseSchema();
     const adminCount = await prisma.admin.count();
     
     // Setup can only be run if no admin accounts exist
