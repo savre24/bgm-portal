@@ -7,7 +7,7 @@ const hostname = 'localhost';
 // Passenger passes the dynamically generated port/socket via process.env.PORT
 const port = process.env.PORT || 3000;
 
-const app = next({ dev, hostname, port });
+const app = next({ dev });
 const handle = app.getRequestHandler();
 
 app.prepare().then(() => {
