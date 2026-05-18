@@ -5,10 +5,7 @@ let prisma;
 
 function createPrismaClient() {
   const url = process.env.DATABASE_URL || 'file:./dev.db';
-  
-  // Correct Prisma 7 instantiation passing the options object containing the URL
   const adapter = new PrismaBetterSqlite3({ url });
-  
   return new PrismaClient({ adapter });
 }
 
