@@ -10,7 +10,7 @@ async function ensureDatabaseSchema() {
     console.log('Database tables missing. Running programmatic self-healing schema sync...');
     try {
       const { execSync } = require('child_process');
-      execSync('node ./node_modules/prisma/build/index.js db push --accept-data-loss', { stdio: 'inherit' });
+      execSync('node ./node_modules/prisma/build/index.js db push --schema=public/prisma/schema.prisma --accept-data-loss', { stdio: 'inherit' });
       console.log('Database schema synchronized successfully!');
     } catch (err) {
       console.error('Self-healing database sync failed:', err);
